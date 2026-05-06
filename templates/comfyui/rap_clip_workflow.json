@@ -1,0 +1,284 @@
+{
+  "last_node_id": 42,
+  "last_link_id": 60,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "pos": [40, 60],
+      "size": [340, 100],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        { "name": "MODEL", "type": "MODEL", "links": [1], "slot_index": 0 },
+        { "name": "CLIP", "type": "CLIP", "links": [2, 3], "slot_index": 1 },
+        { "name": "VAE", "type": "VAE", "links": [4], "slot_index": 2 }
+      ],
+      "properties": { "Node name for S&R": "CheckpointLoaderSimple" },
+      "widgets_values": ["sd_xl_base_1.0.safetensors"],
+      "title": "1. Portrait Model (SDXL)"
+    },
+    {
+      "id": 2,
+      "type": "CLIPTextEncode",
+      "pos": [420, 40],
+      "size": [400, 200],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [{ "name": "clip", "type": "CLIP", "link": 2 }],
+      "outputs": [
+        { "name": "CONDITIONING", "type": "CONDITIONING", "links": [5], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "CLIPTextEncode" },
+      "widgets_values": [
+        "cinematic portrait of a rapper, hooded jacket, gold chain, neon city lights at night, rain reflections, dramatic rim light, shallow depth of field, 35mm film, hip-hop music video aesthetic, ultra-detailed, photorealistic, 8k"
+      ],
+      "title": "Prompt — Rapper Portrait"
+    },
+    {
+      "id": 3,
+      "type": "CLIPTextEncode",
+      "pos": [420, 270],
+      "size": [400, 120],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [{ "name": "clip", "type": "CLIP", "link": 3 }],
+      "outputs": [
+        { "name": "CONDITIONING", "type": "CONDITIONING", "links": [6], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "CLIPTextEncode" },
+      "widgets_values": [
+        "cartoon, anime, blurry, low quality, deformed face, extra fingers, watermark, text, logo, ugly, washed out"
+      ],
+      "title": "Negative Prompt"
+    },
+    {
+      "id": 4,
+      "type": "EmptyLatentImage",
+      "pos": [420, 420],
+      "size": [300, 110],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        { "name": "LATENT", "type": "LATENT", "links": [7], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "EmptyLatentImage" },
+      "widgets_values": [768, 1280, 1],
+      "title": "Latent — 9:16 vertical"
+    },
+    {
+      "id": 5,
+      "type": "KSampler",
+      "pos": [860, 60],
+      "size": [320, 280],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        { "name": "model", "type": "MODEL", "link": 1 },
+        { "name": "positive", "type": "CONDITIONING", "link": 5 },
+        { "name": "negative", "type": "CONDITIONING", "link": 6 },
+        { "name": "latent_image", "type": "LATENT", "link": 7 }
+      ],
+      "outputs": [
+        { "name": "LATENT", "type": "LATENT", "links": [8], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "KSampler" },
+      "widgets_values": [42, "fixed", 30, 6.5, "dpmpp_2m", "karras", 1.0]
+    },
+    {
+      "id": 6,
+      "type": "VAEDecode",
+      "pos": [1220, 60],
+      "size": [220, 60],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        { "name": "samples", "type": "LATENT", "link": 8 },
+        { "name": "vae", "type": "VAE", "link": 4 }
+      ],
+      "outputs": [
+        { "name": "IMAGE", "type": "IMAGE", "links": [9, 30], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "VAEDecode" }
+    },
+    {
+      "id": 7,
+      "type": "SaveImage",
+      "pos": [1220, 160],
+      "size": [320, 280],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [{ "name": "images", "type": "IMAGE", "link": 9 }],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": ["rap_clip/keyframe"]
+    },
+    {
+      "id": 10,
+      "type": "WanImageToVideo",
+      "pos": [40, 560],
+      "size": [380, 240],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        { "name": "image", "type": "IMAGE", "link": 30 },
+        { "name": "model", "type": "WAN_MODEL", "link": 31 }
+      ],
+      "outputs": [
+        { "name": "IMAGES", "type": "IMAGE", "links": [32], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "WanImageToVideo" },
+      "widgets_values": [
+        "slow camera push-in on rapper, head sway and subtle bounce on beat, neon flicker, smooth cinematic motion",
+        "static, frozen, jitter, distortion",
+        81,
+        24,
+        7.5,
+        42,
+        "fixed"
+      ],
+      "title": "2. WAN 2.2 I2V — Animate Keyframe"
+    },
+    {
+      "id": 11,
+      "type": "WanModelLoader",
+      "pos": [40, 820],
+      "size": [380, 80],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        { "name": "WAN_MODEL", "type": "WAN_MODEL", "links": [31], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "WanModelLoader" },
+      "widgets_values": ["wan2.2_i2v_14B_fp16.safetensors"]
+    },
+    {
+      "id": 20,
+      "type": "LoadAudio",
+      "pos": [460, 560],
+      "size": [340, 100],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        { "name": "AUDIO", "type": "AUDIO", "links": [40, 41], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "LoadAudio" },
+      "widgets_values": ["rap_track.wav"],
+      "title": "3. Rap Track Audio"
+    },
+    {
+      "id": 21,
+      "type": "InfiniteTalk",
+      "pos": [840, 560],
+      "size": [380, 240],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        { "name": "video_frames", "type": "IMAGE", "link": 32 },
+        { "name": "audio", "type": "AUDIO", "link": 40 }
+      ],
+      "outputs": [
+        { "name": "IMAGES", "type": "IMAGE", "links": [50], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "InfiniteTalk" },
+      "widgets_values": [
+        "infinitetalk_v1.safetensors",
+        "rap",
+        1.2,
+        24,
+        true,
+        42
+      ],
+      "title": "4. Lip-Sync (Infinite Talk)"
+    },
+    {
+      "id": 30,
+      "type": "VHS_VideoCombine",
+      "pos": [1260, 560],
+      "size": [340, 320],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        { "name": "images", "type": "IMAGE", "link": 50 },
+        { "name": "audio", "type": "AUDIO", "link": 41 }
+      ],
+      "outputs": [],
+      "properties": { "Node name for S&R": "VHS_VideoCombine" },
+      "widgets_values": {
+        "frame_rate": 24,
+        "loop_count": 0,
+        "filename_prefix": "rap_clip/final",
+        "format": "video/h264-mp4",
+        "pix_fmt": "yuv420p",
+        "crf": 18,
+        "save_metadata": true,
+        "audio_codec": "aac",
+        "audio_bitrate": "192k"
+      },
+      "title": "5. Export MP4 — Rap Clip"
+    }
+  ],
+  "links": [
+    [1, 1, 0, 5, 0, "MODEL"],
+    [2, 1, 1, 2, 0, "CLIP"],
+    [3, 1, 1, 3, 0, "CLIP"],
+    [4, 1, 2, 6, 1, "VAE"],
+    [5, 2, 0, 5, 1, "CONDITIONING"],
+    [6, 3, 0, 5, 2, "CONDITIONING"],
+    [7, 4, 0, 5, 3, "LATENT"],
+    [8, 5, 0, 6, 0, "LATENT"],
+    [9, 6, 0, 7, 0, "IMAGE"],
+    [30, 6, 0, 10, 0, "IMAGE"],
+    [31, 11, 0, 10, 1, "WAN_MODEL"],
+    [32, 10, 0, 21, 0, "IMAGE"],
+    [40, 20, 0, 21, 1, "AUDIO"],
+    [41, 20, 0, 30, 1, "AUDIO"],
+    [50, 21, 0, 30, 0, "IMAGE"]
+  ],
+  "groups": [
+    {
+      "title": "Stage 1 — Generate Rapper Keyframe (SDXL)",
+      "bounding": [20, 10, 1540, 460],
+      "color": "#3f789e"
+    },
+    {
+      "title": "Stage 2 — Animate (WAN 2.2 I2V)",
+      "bounding": [20, 530, 410, 380],
+      "color": "#88a"
+    },
+    {
+      "title": "Stage 3 — Lip-Sync to Rap Audio",
+      "bounding": [450, 530, 780, 380],
+      "color": "#a1309b"
+    },
+    {
+      "title": "Stage 4 — Export",
+      "bounding": [1240, 530, 380, 380],
+      "color": "#629a4f"
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": { "scale": 0.85, "offset": [0, 0] },
+    "template_name": "rap_clip_v1",
+    "template_author": "Open Higgsfield AI",
+    "description": "Cinematic rap music-video pipeline: SDXL portrait → WAN 2.2 image-to-video animation → Infinite Talk lip-sync to rap audio → MP4 export with audio."
+  },
+  "version": 0.4
+}
